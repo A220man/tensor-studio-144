@@ -1,8 +1,20 @@
 # Changelog
 
+## 1.6.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.5.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+### Changed
+- `validate_marketplace.py` resolves the repository root from its own location instead of a
+  hardcoded absolute path, and compares `lspServers` field by field.
+- Invalid JSON now reports file, line and column.
+
+### Added
+- `tests/test_validate_marketplace.py` covering pass, drift, missing-file and invalid-JSON cases.
 
 ## 1.4.0 — work-in-progress checkpoint
 
