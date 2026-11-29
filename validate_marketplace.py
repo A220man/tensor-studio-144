@@ -1,13 +1,47 @@
 #!/usr/bin/env python3
-"""Validate marketplace.json consistency with plugin directories."""
+"""Validate marketplace.json consistency with plugin directories.
+
+Checks that every plugin directory carries a README.md and a .lsp.json, that
+marketplace entries and directories agree, and that each lspServers block
+describes the same command, arguments, extension map, transport and
+options in both places. Reports JSON syntax errors with file, line and
+column so CI output points at the offending byte.
+"""
 
 import json
 import os
 import sys
 
 
-def validate_marketplace():
-    repo_root = "/var/lib/alan-portfolio/workspaces/ryan/tensor-studio-144"
+def _load_json(path, label, errors):
+    """Load JSON, recording a located error instead of raising."""
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        errors.append(f"Missing {label}: {os.path.basename(path)}")
+    except json.JSONDecodeError as e:
+        errors.append(f"{label} is invalid JSON at line {e.lineno}, column {e.colno}: {e.msg}")
+    except OSError as e:
+        errors.append(f"Cannot read {label} {path}: {e}")
+    return None
+
+
+def _diff(label, expected, actual, path, errors):
+    """Compare two lspServers definitions field by field."""
+    if expected == actual:
+        return
+    for key in sorted(set(expected) | set(actual)):
+        if expected.get(key) != actual.get(key):
+            errors.append(
+                f"{label} mismatch for {path}.{key}: "
+                f"marketplace={expected.get(key)!r}, .lsp.json={actual.get(key)!r}"
+            )
+
+
+def validate_marketplace(repo_root=None):
+    if repo_root is None:
+        repo_root = os.path.dirname(os.path.abspath(__file__))
     marketplace_path = os.path.join(repo_root, "marketplace.json")
     plugins_dir = os.path.join(repo_root, "plugins")
 
@@ -15,11 +49,10 @@ def validate_marketplace():
     warnings = []
 
     # Load marketplace.json
-    try:
-        with open(marketplace_path) as f:
-            marketplace = json.load(f)
-    except json.JSONDecodeError as e:
-        errors.append(f"marketplace.json is invalid JSON: {e}")
+    marketplace = _load_json(marketplace_path, "marketplace.json", errors)
+    if marketplace is None:
+        for e in errors:
+            print(f"Error: {e}", file=sys.stderr)
         return 1
 
     # Check schemaVersion
@@ -40,7 +73,7 @@ def validate_marketplace():
         readme_path = os.path.join(plugins_dir, plugin_dir, "README.md")
 
         if not os.path.exists(lsp_path):
-            errors.append(f"Missing .lsp.json: {plugin_dir}")
+            errors.append(f"Missing .lsp.json: {plugin_dir}/.lsp.json")
         if not os.path.exists(readme_path):
             errors.append(f"Missing README.md: {plugin_dir}")
 
@@ -48,16 +81,25 @@ def validate_marketplace():
         if plugin_dir not in marketplace_plugins:
             errors.append(f"Plugin directory {plugin_dir} not found in marketplace.json")
         else:
-            # Compare lspServers
-            mkt_servers = set(marketplace_plugins[plugin_dir].get("lspServers", {}).keys())
-            try:
-                with open(lsp_path) as f:
-                    lsp_config = json.load(f)
-                lsp_servers = set(lsp_config.get("lspServers", {}).keys())
-                if mkt_servers != lsp_servers:
-                    errors.append(f"lspServers mismatch for {plugin_dir}: marketplace={mkt_servers}, .lsp.json={lsp_servers}")
-            except json.JSONDecodeError as e:
-                errors.append(f"Invalid .lsp.json for {plugin_dir}: {e}")
+            # Compare lspServers field by field
+            mkt_servers = marketplace_plugins[plugin_dir].get("lspServers", {})
+            lsp_config = _load_json(lsp_path, f"{plugin_dir}/.lsp.json", errors)
+            if lsp_config is None:
+                continue
+            lsp_servers = lsp_config.get("lspServers", {})
+            if set(mkt_servers) != set(lsp_servers):
+                errors.append(
+                    f"lspServers mismatch for {plugin_dir}: "
+                    f"marketplace={sorted(mkt_servers)}, .lsp.json={sorted(lsp_servers)}"
+                )
+            for server in sorted(set(mkt_servers) & set(lsp_servers)):
+                _diff(
+                    plugin_dir,
+                    mkt_servers[server],
+                    lsp_servers[server],
+                    server,
+                    errors,
+                )
 
     # Check for marketplace entries without plugin directories
     for name in marketplace_plugins:

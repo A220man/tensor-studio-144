@@ -1,105 +1,52 @@
 {
   "schema_version": 1,
-  "current_feature": "marketplace-validation",
+  "current_feature": "continue-implementation",
   "features": [
     {
-      "id": "marketplace-skeleton",
-      "title": "Marketplace skeleton with plugin directory structure",
-      "status": "done",
+      "id": "continue-implementation",
+      "title": "Continue implementation and resolve known failures",
+      "status": "complete",
       "acceptance": [
-        "Repository has plugins/ directory with at least one example plugin",
-        "marketplace.json exists with valid schema",
-        "README.md documents the marketplace structure"
+        "Run checks, fix failures, and implement the next planned feature"
       ],
-      "implementation": [
-        "plugins/typescript-lsp/.lsp.json",
-        "plugins/typescript-lsp/README.md",
-        "marketplace.json",
-        "README.md"
-      ],
+      "implementation": [],
       "tests": []
     },
     {
-      "id": "vue-volar-lsp",
-      "title": "Add Vue/Volar LSP plugin",
+      "id": "github-auth-fix",
+      "title": "Fix GitHub plugin authentication",
       "status": "done",
       "acceptance": [
-        "plugins/vue-volar-lsp/.lsp.json exists with Volar configuration",
-        "marketplace.json includes vue-volar-lsp entry",
-        "Plugin installs and provides LSP for .vue files"
+        "GitHub plugin authenticates successfully with GitHub Copilot MCP endpoint",
+        "Clear error message when auth fails with actionable guidance",
+        "Configuration supports PAT fallback"
       ],
       "implementation": [
-        "plugins/vue-volar-lsp/.lsp.json",
-        "plugins/vue-volar-lsp/README.md",
+        "plugins/github/.lsp.json",
+        "plugins/github/README.md",
         "marketplace.json"
       ],
-      "tests": []
+      "tests": [
+        "tests/github-plugin-test.py"
+      ]
     },
     {
-      "id": "lsp-json-fix",
-      "title": "Fix missing .lsp.json for existing LSP plugins",
+      "id": "validator-deep-checks",
+      "title": "Validator portability and field-level lspServers checks",
       "status": "done",
       "acceptance": [
-        "All 11 existing LSP plugins have .lsp.json files",
-        "marketplace.json lspServers configs match .lsp.json files",
-        "Plugins provide LSP functionality when installed"
+        "validate_marketplace.py resolves the repository root relative to its own file instead of a hardcoded absolute path",
+        "lspServers entries are compared field by field (command, args, extensionToLanguage, transport, initializationOptions), not just by server name",
+        "Invalid JSON reports file, line and column",
+        "Targeted tests cover pass, drift, missing file and invalid JSON cases"
       ],
       "implementation": [
-        "plugins/gopls-lsp/.lsp.json",
-        "plugins/gopls-lsp/README.md",
-        "plugins/rust-analyzer-lsp/.lsp.json",
-        "plugins/rust-analyzer-lsp/README.md",
-        "plugins/clangd-lsp/.lsp.json",
-        "plugins/clangd-lsp/README.md",
-        "plugins/php-lsp/.lsp.json",
-        "plugins/php-lsp/README.md",
-        "plugins/swift-lsp/.lsp.json",
-        "plugins/swift-lsp/README.md",
-        "plugins/kotlin-lsp/.lsp.json",
-        "plugins/kotlin-lsp/README.md",
-        "plugins/csharp-lsp/.lsp.json",
-        "plugins/csharp-lsp/README.md",
-        "plugins/jdtls-lsp/.lsp.json",
-        "plugins/jdtls-lsp/README.md",
-        "plugins/lua-lsp/.lsp.json",
-        "plugins/lua-lsp/README.md",
-        "marketplace.json"
+        "validate_marketplace.py",
+        "tests/test_validate_marketplace.py"
       ],
-      "tests": []
-    },
-    {
-      "id": "marketplace-validation",
-      "title": "Add marketplace schema validation script",
-        "status": "done",
-      },
-      {
-        "id": "github-auth-fix",
-        "title": "Fix GitHub plugin authentication",
-        "status": "planned",
-        "acceptance": [
-          "GitHub plugin authenticates successfully with GitHub Copilot MCP endpoint",
-          "Clear error message when auth fails with actionable guidance",
-          "Configuration supports PAT fallback"
-        ],
-        "implementation": [
-          "plugins/github/.lsp.json",
-          "plugins/github/README.md",
-          "marketplace.json"
-        ],
-        "tests": []
-      }
-    ]
-}
-      "acceptance": [
-        "Script validates marketplace.json against JSON schema",
-        "Script reports validation errors with line numbers",
-        "Script can be run as part of CI"
-      ],
-      "implementation": [
-        "scripts/validate-marketplace.py",
-        "schemas/marketplace-schema.json"
-      ],
-      "tests": []
+      "tests": [
+        "tests/test_validate_marketplace.py"
+      ]
     }
   ]
 }
