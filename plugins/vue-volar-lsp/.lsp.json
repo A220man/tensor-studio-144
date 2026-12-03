@@ -2,7 +2,9 @@
   "lspServers": {
     "vue": {
       "command": "vue-language-server",
-      "args": ["--stdio"],
+      "args": [
+        "--stdio"
+      ],
       "extensionToLanguage": {
         ".vue": "vue"
       },
