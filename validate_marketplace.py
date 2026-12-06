@@ -92,6 +92,15 @@ def validate_marketplace(repo_root=None):
                     f"lspServers mismatch for {plugin_dir}: "
                     f"marketplace={sorted(mkt_servers)}, .lsp.json={sorted(lsp_servers)}"
                 )
+            # Check each server has a non-empty command field
+            for server_name in sorted(set(mkt_servers) & set(lsp_servers)):
+                server_config = lsp_servers.get(server_name, {})
+                command = server_config.get("command")
+                if not command:
+                    errors.append(
+                        f"Server {server_name} in {plugin_dir}/.lsp.json "
+                        f"is missing or has an empty 'command' field"
+                    )
             for server in sorted(set(mkt_servers) & set(lsp_servers)):
                 _diff(
                     plugin_dir,
