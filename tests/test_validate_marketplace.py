@@ -113,5 +113,62 @@ class ValidateMarketplaceTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(repo_root, "marketplace.json")))
 
 
+    def test_server_command_required(self):
+        # Valid case: command present
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": dict(SERVER)}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 0)
+
+        # Missing command field
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": {"args": ["--stdio"], "extensionToLanguage": {".ex": "example"}, "transport": "stdio"}}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 1)
+
+        # Empty command string
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": {"command": "", "args": ["--stdio"], "extensionToLanguage": {".ex": "example"}, "transport": "stdio"}}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
+    def test_server_command_required(self):
+        # Valid case: command present
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": dict(SERVER)}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 0)
+
+        # Missing command field
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": {"args": ["--stdio"], "extensionToLanguage": {".ex": "example"}, "transport": "stdio"}}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 1)
+
+        # Empty command string
+        write_repo(
+            self.root,
+            {"schemaVersion": 1, "name": "m", "displayName": "M",
+             "description": "d", "plugins": [self.entry()]},
+            {"example-lsp": {"lspServers": {"example": {"command": "", "args": ["--stdio"], "extensionToLanguage": {".ex": "example"}, "transport": "stdio"}}}},
+        )
+        self.assertEqual(validate_marketplace(self.root), 1)
+

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -65,6 +69,15 @@ All notable changes to this marketplace will be documented in this file.
 
 ### Added
 - Marketplace validation script (`validate_marketplace.py`) to verify consistency
+
+
+## [1.7.1] - 2026-12-06
+
+### Changed
+- `validate_marketplace.py` now validates that each LSP server configuration has a non-empty `command` field
+
+### Added
+- `tests/test_validate_marketplace.py::test_server_command_required` test case for command field validation
 
 ## [1.0.0] - 2026-10-31
 Initial release of the official Claude Code Plugins marketplace with 12 LSP plugins.
