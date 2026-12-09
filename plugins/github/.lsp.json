@@ -2,9 +2,7 @@
   "lspServers": {
     "github": {
       "command": "mcp",
-      "args": [
-        "github"
-      ],
+      "args": ["github"],
       "extensionToLanguage": {
         ".github": "github"
       },

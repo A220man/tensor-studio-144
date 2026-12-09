@@ -2,9 +2,7 @@
   "lspServers": {
     "php": {
       "command": "phpactor",
-      "args": [
-        "language-server"
-      ],
+      "args": ["language-server"],
       "extensionToLanguage": {
         ".php": "php"
       },
