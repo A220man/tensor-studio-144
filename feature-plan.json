@@ -5,16 +5,12 @@
     {
       "id": "continue-implementation",
       "title": "Continue implementation and resolve known failures",
-      "status": "done",
+      "status": "in_progress",
       "acceptance": [
         "Run checks, fix failures, and implement the next planned feature"
       ],
-      "implementation": [
-        "Added .lsp.json files to all 13 plugin directories (typescript-lsp, vue-volar-lsp, pyright-lsp, gopls-lsp, rust-analyzer-lsp, clangd-lsp, php-lsp, swift-lsp, kotlin-lsp, csharp-lsp, jdtls-lsp, lua-lsp, github) matching marketplace.json lspServers configurations"
-      ],
-      "tests": [
-        "validate_marketplace.py passes with 0 errors"
-      ]
+      "implementation": [],
+      "tests": []
     }
   ]
 }

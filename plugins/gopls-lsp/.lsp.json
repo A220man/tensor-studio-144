@@ -2,9 +2,7 @@
   "lspServers": {
     "gopls": {
       "command": "gopls",
-      "args": [
-        "serve"
-      ],
+      "args": ["serve"],
       "extensionToLanguage": {
         ".go": "go"
       },
